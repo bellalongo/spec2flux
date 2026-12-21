@@ -25,6 +25,7 @@ class InputCheck(object):
             line_fit_model (str): Model for fitting emission lines (must be 'Voigt' or 'Gaussian')
             cont_fit (str): Continuum fitting method (must be 'Complete' or 'Individual')
             integration (str): Flux integration method (must be 'Model' or 'Binned')
+            auto_select (bool): True to pick lines automatically, without the plots
             fresh_start (bool): Whether to start a new analysis or continue from saved data
     """
     def __init__(self, spectrum_config, analysis_config):
@@ -55,6 +56,7 @@ class InputCheck(object):
         self.line_fit_model = analysis_config['line_fit_model']
         self.integration = analysis_config['integration']
         self.cont_fit = analysis_config['cont_fit']
+        self.auto_select = analysis_config['auto_select']
         self.fresh_start = analysis_config['fresh_start']
 
         # Check files
@@ -167,6 +169,9 @@ class InputCheck(object):
         # Check types
         if not isinstance(self.apply_smoothing, bool):
             raise TypeError(f"Variable apply_smoothing must be of type 'bool'")
+
+        if not isinstance(self.auto_select, bool):
+            raise TypeError(f"Variable auto_select must be of type 'bool'")
         
         if not isinstance(self.fresh_start, bool):
             raise TypeError(f"Variable fresh_start must be of type 'bool'")

@@ -21,7 +21,7 @@ SPECTRUM_CONFIG = {
     'instrument': 'stis',
     'grating': 'e140m',
     'resolution': 'high',
-    'star_name': 'TESTING',
+    'star_name': 'Tau Ceti',
     'min_wavelength': 1160,
     'max_wavelength': 1700
 }
@@ -33,12 +33,14 @@ SPECTRUM_CONFIG = {
         line_fit_model: Fitting model ('Voigt' or 'Gaussian')
         cont_fit: Continuum fitting method ('Complete' or 'Individual')
         integration: Flux integration method ('Model' or 'Binned')
+        auto_select: True to pick lines automatically, without the plots
         fresh_start: True for first run or to regenerate plots
 """
 ANALYSIS_CONFIG = {
     'apply_smoothing': False,
     'line_fit_model': 'Voigt',
     'cont_fit': 'Individual',
-    'integration': 'Model',
+    'integration': 'Binned',
+    'auto_select': True,
     'fresh_start': True
 }

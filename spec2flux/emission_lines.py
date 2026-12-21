@@ -8,6 +8,7 @@ from .model_fitter import ModelFitter, ModelFitterError
 # Constants
 # ------------------------------
 TOLERANCE = 6  # Tolerance for grouping emission lines (in Angstroms)
+NOISE_THRESHOLD = 3 
 
 # ------------------------------
 # EmissionLines Class
@@ -234,10 +235,73 @@ class EmissionLines(object):
                     continue
 
         return line_models
+
+    def _has_good_fit(self, emission_line):
+        """
+            Checks if a line was fit, and that the fit landed near the rest wavelength.
+            Arguments:
+                emission_line (EmissionLine): Emission line object
+            Returns:
+                bool: True if the fit can be used for the doppler shift
+        """
+        if not emission_line.model_params:
+            return False
+
+        # Name of the line center depends on the model
+        center = 'x_0' if self.spectrum.line_fit_model == 'Voigt' else 'mean'
+
+        # Every line in the group has to land near its rest wavelength
+        for rest_lam, params in zip(emission_line.group_lam, emission_line.model_params):
+            if abs(params[center] - rest_lam) > self.spectrum.line_width:
+                return False
+            if not np.isfinite(params[f'{center}_error']):
+                return False
+
+        return True
+
+    def _is_near_continuum(self, emission_line):
+        """
+            Checks if the flux of a line is too close to the continuum to be real.
+            Arguments:
+                emission_line (EmissionLine): Emission line object
+            Returns:
+                bool: True if the line should be marked as noise
+        """
+        group_mask = (
+            (self.spectrum.wavelength_data > emission_line.group_lam[0] - self.spectrum.line_width) &
+            (self.spectrum.wavelength_data < emission_line.group_lam[-1] + self.spectrum.line_width)
+        )
+        wavelength_data = self.spectrum.wavelength_data[group_mask]
+        flux_data = self.spectrum.flux_data[group_mask]
+        error_data = self.spectrum.error_data[group_mask]
+
+        # Integrate the flux above the continuum, and its error
+        bin_widths = np.gradient(wavelength_data)
+        continuum = self._create_trendline(wavelength_data, flux_data)
+        net_flux = np.sum((flux_data - continuum) * bin_widths)
+        net_error = np.sqrt(np.sum((error_data * bin_widths)**2))
+
+        # Return as a bool so it can be saved to the JSON file
+        return bool(net_flux < NOISE_THRESHOLD * net_error)
     
     # ------------------------------
     # Public Methods
     # ------------------------------
+    def auto_select_lines(self):
+        """
+            Marks noise and doppler candidates without any plots.
+            Arguments:
+                None
+            Returns:
+                None
+        """
+        for ion in self.line_list:
+            for emission_line in self.line_list[ion].values():
+                emission_line.noise_bool = self._is_near_continuum(emission_line)
+                emission_line.doppler_candidate = (
+                    self._has_good_fit(emission_line) and not emission_line.noise_bool
+                )
+                
     def update_selected_lines(self, plotter, purpose):
         """
             Updates emission lines based on user selections in the plotter interface.

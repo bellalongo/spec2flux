@@ -42,6 +42,7 @@ class SpectrumData(object):
 
             line_fit_model (str): Model for fitting emission lines
             integration (str): Flux integration method
+            auto_select (bool): True to pick lines automatically, without the plots
             cont_fit (str): Continuum fitting method
 
             wavelength_data (ndarray): Array of wavelength values
@@ -111,6 +112,7 @@ class SpectrumData(object):
         self.line_fit_model = self.analysis_config['line_fit_model']
         self.cont_fit = self.analysis_config['cont_fit']
         self.integration = self.analysis_config['integration']
+        self.auto_select = self.analysis_config['auto_select']
         self.fresh_start = self.analysis_config['fresh_start']
 
         # Get data from files

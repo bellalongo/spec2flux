@@ -297,11 +297,12 @@ class EmissionLines(object):
         """
         for ion in self.line_list:
             for emission_line in self.line_list[ion].values():
-                emission_line.noise_bool = self._is_near_continuum(emission_line)
+                # Ignore fits that landed too far from the line
+                if not self._has_good_fit(emission_line): emission_line.model_params = None                emission_line.noise_bool = self._is_near_continuum(emission_line)
                 emission_line.doppler_candidate = (
                     self._has_good_fit(emission_line) and not emission_line.noise_bool
                 )
-                
+
     def update_selected_lines(self, plotter, purpose):
         """
             Updates emission lines based on user selections in the plotter interface.

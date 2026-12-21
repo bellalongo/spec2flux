@@ -57,6 +57,11 @@ If you're having issues getting good line measurements, you can adjust several p
   'cont_fit': 'Individual',  # Try 'Complete' for challenging spectra
   ```
 
+* **Integration**: Change between 'Model' and 'Binned' flux calculation
+  ```python
+  'integration': 'Model',  # Try 'Binned' if the fits don't follow the data well
+  ```
+
 ### In emission_lines.py
 * **Tolerance**: Adjust the grouping tolerance for emission lines
   ```python

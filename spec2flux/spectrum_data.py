@@ -42,6 +42,7 @@ class SpectrumData(object):
 
             line_fit_model (str): Model for fitting emission lines
             cont_fit (str): Continuum fitting method
+            integration (str): Flux integration method ('Model' or 'Binned')
 
             wavelength_data (ndarray): Array of wavelength values
             flux_data (ndarray): Array of flux values
@@ -109,6 +110,7 @@ class SpectrumData(object):
         self.apply_smoothing = self.analysis_config['apply_smoothing']
         self.line_fit_model = self.analysis_config['line_fit_model']
         self.cont_fit = self.analysis_config['cont_fit']
+        self.integration = self.analysis_config.get('integration', 'Model')
         self.fresh_start = self.analysis_config['fresh_start']
 
         # Get data from files
@@ -238,6 +240,7 @@ class SpectrumData(object):
             ("RANGE", f"+/- {self.flux_range} Angstroms", "flux range used to isolate emission line"),
             ("WIDTHPXL", str(self.line_width_pixels), "average emission line peak width in pixels"),
             ("UPRLIMIT", "3*error", "upper limit used for noise"),
+            ("INTEGRAT", self.integration, "flux integration method"),
         ]
 
     def _save_ecsv(self, data_list, data_header):

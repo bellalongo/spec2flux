@@ -92,6 +92,9 @@ class FluxCalculator:
     def _calculate_single_flux(self, emission_line):
         """
             Calculates the flux for a single emission line or line group.
+            The 'Model' integration sums the fitted profile, falling back to the observed
+            flux bins if the line has no fit. The 'Binned' integration always sums the
+            observed flux bins. Both subtract the continuum chosen by cont_fit.
             Arguments:
                 emission_line (EmissionLine): The emission line object
             Returns:
@@ -118,7 +121,7 @@ class FluxCalculator:
         continuum = self._calculate_continuum(emission_line, wavelength_data, flux_data)
         
         # Calculate flux components
-        if emission_line.model_params:
+        if self.spectrum.integration == 'Model' and emission_line.model_params:
             model_profile = self.model_fitter.create_model_profile(emission_line.model_params)
             total_sumflux = np.sum((model_profile(wavelength_data))*(w1 - w0))
         else:

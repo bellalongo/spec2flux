@@ -63,9 +63,19 @@ ANALYSIS_CONFIG = {
     'apply_smoothing': False,                   # Apply gaussian smoothing
     'line_fit_model': 'Voigt',                  # Fitting model ('Voigt' or 'Gaussian')
     'cont_fit': 'Individual',                   # Continuum fit method ('Complete' or 'Individual')
+    'integration': 'Model',                     # Flux integration method ('Model' or 'Binned')
     'fresh_start': True                         # True for first run or to regenerate plots
 }
 ```
+
+#### Integration options
+
+`integration` sets what is added up across each emission line to get its flux:
+
+* `'Model'` (default): Sums the fitted Voigt or Gaussian profile. If a line could not be fit, its observed flux bins are used instead.
+* `'Binned'`: Sums the observed flux in each wavelength bin (flux × bin width) for every line, whether or not it was fit.
+
+Both options use the same wavelength window, error calculation, and continuum. The continuum is set by `cont_fit`; with `'Individual'` it is the minimum of the line's fit, so use `'Complete'` with `'Binned'` if you don't want the line's fit to affect its flux at all. Changing `integration` only takes effect when `fresh_start` is `True`, since otherwise the saved fluxes are loaded.
 
 ## Usage
 
@@ -214,6 +224,7 @@ The output files contain the following information:
 * `RANGE`: Flux range used to isolate emission line
 * `WIDTHPXL`: Average emission line peak width in pixels
 * `UPPRLIMIT`: Upper limit used for noise (3*error)
+* `INTEGRAT`: Flux integration method (`Model` or `Binned`)
 
 #### Data Columns
 * `Ion`: Ion identifier

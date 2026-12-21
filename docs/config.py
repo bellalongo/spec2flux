@@ -32,11 +32,15 @@ SPECTRUM_CONFIG = {
         apply_smoothing: Apply gaussian smoothing
         line_fit_model: Fitting model ('Voigt' or 'Gaussian')
         cont_fit: Continuum fitting method ('Complete' or 'Individual')
+        integration: How line flux is calculated ('Model' or 'Binned')
+            'Model': Sum the fitted profile (uses the data bins if a line has no fit)
+            'Binned': Sum the observed flux bins, never the fitted profile
         fresh_start: True for first run or to regenerate plots
 """
 ANALYSIS_CONFIG = {
     'apply_smoothing': False,
     'line_fit_model': 'Voigt',
     'cont_fit': 'Individual',
+    'integration': 'Model',
     'fresh_start': True
 }

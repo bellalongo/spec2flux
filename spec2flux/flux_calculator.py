@@ -118,7 +118,7 @@ class FluxCalculator:
         continuum = self._calculate_continuum(emission_line, wavelength_data, flux_data)
         
         # Calculate flux components
-        if emission_line.model_params:
+        if self.spectrum.intregration == 'Model' and emission_line.model_params:
             model_profile = self.model_fitter.create_model_profile(emission_line.model_params)
             total_sumflux = np.sum((model_profile(wavelength_data))*(w1 - w0))
         else:

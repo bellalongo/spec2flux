@@ -41,6 +41,7 @@ class SpectrumData(object):
             fresh_start (bool): Whether to start a new analysis
 
             line_fit_model (str): Model for fitting emission lines
+            integration (str): Flux integration method
             cont_fit (str): Continuum fitting method
 
             wavelength_data (ndarray): Array of wavelength values
@@ -109,6 +110,7 @@ class SpectrumData(object):
         self.apply_smoothing = self.analysis_config['apply_smoothing']
         self.line_fit_model = self.analysis_config['line_fit_model']
         self.cont_fit = self.analysis_config['cont_fit']
+        self.integration = self.analysis_config['integration']
         self.fresh_start = self.analysis_config['fresh_start']
 
         # Get data from files

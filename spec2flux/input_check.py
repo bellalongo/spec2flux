@@ -24,6 +24,7 @@ class InputCheck(object):
             apply_smoothing (bool): Whether to apply Gaussian smoothing
             line_fit_model (str): Model for fitting emission lines (must be 'Voigt' or 'Gaussian')
             cont_fit (str): Continuum fitting method (must be 'Complete' or 'Individual')
+            integration (str): Flux integration method (must be 'Model' or 'Binned')
             fresh_start (bool): Whether to start a new analysis or continue from saved data
     """
     def __init__(self, spectrum_config, analysis_config):
@@ -52,6 +53,7 @@ class InputCheck(object):
 
         self.apply_smoothing = analysis_config['apply_smoothing']
         self.line_fit_model = analysis_config['line_fit_model']
+        self.integration = analysis_config['integration']
         self.cont_fit = analysis_config['cont_fit']
         self.fresh_start = analysis_config['fresh_start']
 
@@ -66,6 +68,9 @@ class InputCheck(object):
 
         # Check continuum fit
         self.check_continuum()
+
+        # Check the integration type
+        self.check_integration()
 
         # Check model
         self.check_model()
@@ -183,6 +188,23 @@ class InputCheck(object):
         # Check value
         if self.cont_fit != 'Complete' and self.cont_fit != 'Individual':
             raise ValueError(f"Continuum fit {self.cont_fit} is not compatible")
+
+    def check_integration(self):
+        """
+            Checks if the specified integration method is of correct type and value.
+            Raises:
+                TypeError: If the integration parameter is not a string
+                ValueError: If the integration parameter is not an allowed value
+            Returns:
+                None
+        """
+        # Check type
+        if not isinstance(self.integration, str):
+            raise TypeError(f"Variable integration must be of type 'str'")
+        
+        # Check value
+        if self.integration != 'Model' and self.integration != 'Binned':
+            raise ValueError(f"Integration method {self.integration} is not compatible")
 
     def check_model(self):
         """

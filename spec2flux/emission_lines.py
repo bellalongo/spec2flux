@@ -249,6 +249,12 @@ class EmissionLines(object):
 
         # Name of the line center depends on the model
         center = 'x_0' if self.spectrum.line_fit_model == 'Voigt' else 'mean'
+        
+        # A Gaussian narrower than a pixel only fit a single noisy point
+        if self.spectrum.line_fit_model == 'Gaussian':
+            pixel_width = self.spectrum.line_width / self.spectrum.line_width_pixels
+            if max(abs(params['stddev']) for params in emission_line.model_params) < pixel_width:
+                return False
 
         # Every line in the group has to land near its rest wavelength
         for rest_lam, params in zip(emission_line.group_lam, emission_line.model_params):
@@ -298,7 +304,8 @@ class EmissionLines(object):
         for ion in self.line_list:
             for emission_line in self.line_list[ion].values():
                 # Ignore fits that landed too far from the line
-                if not self._has_good_fit(emission_line): emission_line.model_params = None                emission_line.noise_bool = self._is_near_continuum(emission_line)
+                if not self._has_good_fit(emission_line): emission_line.model_params = None                
+                emission_line.noise_bool = self._is_near_continuum(emission_line)
                 emission_line.doppler_candidate = (
                     self._has_good_fit(emission_line) and not emission_line.noise_bool
                 )

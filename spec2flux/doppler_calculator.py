@@ -2,6 +2,10 @@ import astropy.units as u
 from astropy.constants import c
 import numpy as np
 
+
+# ------------------------------
+# DopplerCalculator Class
+# ------------------------------
 class DopplerCalculator:
     """
         This class calculates the Doppler shift from emission lines in a spectrum.

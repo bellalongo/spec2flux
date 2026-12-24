@@ -4,11 +4,6 @@ import numpy as np
 
 from .model_fitter import ModelFitter, ModelFitterError
 
-# ------------------------------
-# Constants
-# ------------------------------
-TOLERANCE = 6  # Tolerance for grouping emission lines (in Angstroms)
-NOISE_THRESHOLD = 3 
 
 # ------------------------------
 # EmissionLines Class
@@ -56,7 +51,7 @@ class EmissionLines(object):
             Returns:
                 float: The calculated continuum level
         """
-        # Check what kind !
+        # Check what kind ! TODO
         cont_arr = []
 
         # Use line_list instead of grouped_lines
@@ -78,7 +73,7 @@ class EmissionLines(object):
     def _group_emission_lines(self):
         """
             Groups emission lines by ion and proximity in wavelength.
-            Lines within the TOLERANCE distance are grouped together.
+            Lines within the group tolerance distance are grouped together.
             Arguments:
                 None
             Returns:
@@ -103,7 +98,7 @@ class EmissionLines(object):
             # Check if the wavelength is close to any existing group
             close_group_found = False
             for group in ion_groups[ion]:
-                if abs(max(group) - wavelength) <= TOLERANCE:
+                if abs(max(group) - wavelength) <= self.spectrum.group_tolerance:
                     group.append(wavelength)
                     close_group_found = True
                     break
@@ -288,7 +283,7 @@ class EmissionLines(object):
         net_error = np.sqrt(np.sum((error_data * bin_widths)**2))
 
         # Return as a bool so it can be saved to the JSON file
-        return bool(net_flux < NOISE_THRESHOLD * net_error)
+        return bool(net_flux < self.spectrum.noise_threshold * net_error)
     
     # ------------------------------
     # Public Methods

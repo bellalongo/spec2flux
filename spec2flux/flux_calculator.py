@@ -5,10 +5,6 @@ import os
 
 from .model_fitter import ModelFitter
 
-# ------------------------------
-# Constants
-# ------------------------------
-UPPER_LIMIT_FACTOR = 3  # Factor for calculating upper limit from error
 
 # ------------------------------
 # FluxCalculator Class
@@ -129,7 +125,7 @@ class FluxCalculator:
         sumerror = (np.sum(error_data**2 * (w1 - w0)**2))**0.5
         
         if emission_line.noise_bool:
-            return -UPPER_LIMIT_FACTOR * sumerror, 0
+            return -self.spectrum.upper_limit_factor * sumerror, 0
         else:
             return total_sumflux - continuum_sumflux, sumerror
 

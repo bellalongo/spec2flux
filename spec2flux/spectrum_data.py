@@ -11,12 +11,6 @@ from scipy.ndimage import gaussian_filter
 
 
 # ------------------------------
-# Constants
-# ------------------------------
-PEAK_WIDTH_LOW_RES = 5.0  # Angstroms
-PEAK_WIDTH_HIGH_RES = 0.5  # Angstroms
-
-# ------------------------------
 # SpectrumData Class
 # ------------------------------
 class SpectrumData(object):
@@ -40,6 +34,12 @@ class SpectrumData(object):
             apply_smoothing (bool): Whether to apply Gaussian smoothing
             fresh_start (bool): Whether to start a new analysis
 
+            low_res_width (float): Width on each side of line for low res data
+            high_res_width (float): Width of each side of line for high res data
+            group_tolerance (float): Maximum distance between blended emission lines
+            noise_threshold (floar): Number of errors above continuum to be counted as emission line
+            upper_limit_factot (float): Number of errors used for the upper limit of noise 
+
             line_fit_model (str): Model for fitting emission lines
             integration (str): Flux integration method
             auto_select (bool): True to pick lines automatically, without the plots
@@ -59,14 +59,16 @@ class SpectrumData(object):
             doppler_shift (Quantity): Calculated Doppler shift
             spectrum_continuum (float): Calculated spectrum continuum level
     """
-    def __init__(self, spectrum_config, analysis_config):
+    def __init__(self, spectrum_config, line_config, analysis_config):
         """
             Initializes the SpectrumData object with configuration settings.
             Arguments:
                 spectrum_config (dict): Dictionary containing spectrum configuration values
+                line_config (dict): Dictionary containing emission line configuration values
                 analysis_config (dict): Dictionary containing analysis configuration values
         """
         self.spectrum_config = spectrum_config
+        self.line_config = line_config
         self.analysis_config = analysis_config
 
         # Load the data and setup data directories
@@ -106,6 +108,13 @@ class SpectrumData(object):
         self.min_wavelength = self.spectrum_config['min_wavelength']
         self.max_wavelength = self.spectrum_config['max_wavelength']
         self.todays_date = str(date.today())
+
+        # Extract from line config
+        self.low_res_width = self.line_config['low_res_width']
+        self.high_res_width = self.line_config['high_res_width']
+        self.group_tolerance = self.line_config['group_tolerance']
+        self.noise_threshold = self.line_config['noise_threshold']
+        self.upper_limit_factor = self.line_config['upper_limit_factor']
 
         # Extract from analysis config
         self.apply_smoothing = self.analysis_config['apply_smoothing']
@@ -379,7 +388,7 @@ class SpectrumData(object):
             Raises:
                 None
         """
-        peak_width = PEAK_WIDTH_LOW_RES if self.resolution == 'LOW' else PEAK_WIDTH_HIGH_RES
+        peak_width = self.low_res_width if self.resolution == 'LOW' else self.high_res_width
         flux_range = 2 * peak_width
         angstroms_to_pixels = self.wavelength_data[1] - self.wavelength_data[0]
         peak_width_pixels = math.floor(peak_width / angstroms_to_pixels)

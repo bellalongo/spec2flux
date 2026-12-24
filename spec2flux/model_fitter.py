@@ -3,6 +3,9 @@ from astropy.modeling import fitting, CompoundModel
 from astropy.modeling.fitting import NonFiniteValueError
 import numpy as np
 
+# ------------------------------
+# ModelFitter Class
+# ------------------------------
 class ModelFitter:
     """
         This class handles the creation and fitting of spectral line models to observed emission lines.

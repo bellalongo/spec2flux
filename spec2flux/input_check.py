@@ -1,5 +1,6 @@
 from os.path import exists
 
+
 # ------------------------------
 # InputCheck Class
 # ------------------------------
@@ -21,6 +22,12 @@ class InputCheck(object):
             min_wavelength (float): Minimum wavelength for analysis
             max_wavelength (float): Maximum wavelength for analysis
 
+            low_res_width (float): Width on each side of line for low res data
+            high_res_width (float): Width of each side of line for high res data
+            group_tolerance (float): Maximum distance between blended emission lines
+            noise_threshold (floar): Number of errors above continuum to be counted as emission line
+            upper_limit_factot (float): Number of errors used for the upper limit of noise
+
             apply_smoothing (bool): Whether to apply Gaussian smoothing
             line_fit_model (str): Model for fitting emission lines (must be 'Voigt' or 'Gaussian')
             cont_fit (str): Continuum fitting method (must be 'Complete' or 'Individual')
@@ -28,11 +35,12 @@ class InputCheck(object):
             auto_select (bool): True to pick lines automatically, without the plots
             fresh_start (bool): Whether to start a new analysis or continue from saved data
     """
-    def __init__(self, spectrum_config, analysis_config):
+    def __init__(self, spectrum_config, line_config, analysis_config):
         """
             Initializes all values from the configuration files and validates them.
             Arguments: 
                 spectrum_config (dict): Dictionary containing spectrum configuration values
+                line_config(dict): Dictionary containing emission line configuration values
                 analysis_config (dict): Dictionary containing analysis configuration values
             Raises:
                 TypeError: If any parameter has an incorrect data type
@@ -52,6 +60,12 @@ class InputCheck(object):
         self.min_wavelength = spectrum_config['min_wavelength']
         self.max_wavelength = spectrum_config['max_wavelength']
 
+        self.low_res_width = line_config['low_res_width']
+        self.high_res_width = line_config['high_res_width']
+        self.group_tolerance = line_config['group_tolerance']
+        self.noise_threshold = line_config['noise_threshold']
+        self.upper_limit_factor = line_config['upper_limit_factor']
+
         self.apply_smoothing = analysis_config['apply_smoothing']
         self.line_fit_model = analysis_config['line_fit_model']
         self.integration = analysis_config['integration']
@@ -67,6 +81,9 @@ class InputCheck(object):
 
         # Check booleans
         self.check_booleans()
+
+        # Check numbers
+        self.check_numbers()
 
         # Check continuum fit
         self.check_continuum()
@@ -86,25 +103,20 @@ class InputCheck(object):
             Returns:
                 None
         """
-        # Check types
-        if not isinstance(self.spectrum_dir, str):
-            raise TypeError(f"Variable spectrum_dir must be of type 'str'")
-        
-        if not isinstance(self.rest_dir, str):
-            raise TypeError(f"Variable rest_dir must be of type 'str'")
-        
-        if not isinstance(self.airglow_dir, str):
-            raise TypeError(f"Variable airglow_dir must be of type 'str'")
+        # Initialize directories 
+        dir_arr = ['spectrum_dir', 'rest_dir', 'airglow_dir'] 
 
-        # Check values
-        if not exists(self.spectrum_dir):
-            raise FileNotFoundError(f"The file for spectrum_dir: {self.spectrum_dir} does not exist")
-        
-        if not exists(self.rest_dir):
-            raise FileNotFoundError(f"The file for rest_dir: {self.rest_dir} does not exist")
-        
-        if not exists(self.airglow_dir):
-            raise FileNotFoundError(f"The file for rest_dir: {self.airglow_dir} does not exist")
+        # Iterate through each directory string
+        for name in dir_arr:
+            value = getattr(self, name)
+
+            # Check if directories are strings
+            if not isinstance(value, str):
+                raise TypeError(f"Variable {name} must be of type 'str'")
+
+            # Check if directories exist
+            if not exists(value):
+                raise FileNotFoundError(f"The file for {name}: {value} does not exist")
         
     def check_spectrum_data(self):
         """
@@ -115,37 +127,31 @@ class InputCheck(object):
             Returns:
                 None
         """
-        # Check types
-        if not isinstance(self.observation, str):
-            raise TypeError(f"Variable observation must be of type 'str'")       
-        
-        if not isinstance(self.telescope, str):
-            raise TypeError(f"Variable telescope must be of type 'str'")
+        # Intialze spectrum vars
+        spec_arr = ['observation', 'telescope', 'instrument', 'grating', 'resolution', 'star_name']
 
-        if not isinstance(self.instrument, str):
-            raise TypeError(f"Variable instrument must be of type 'str'")
-        
-        if not isinstance(self.grating, str):
-            raise TypeError(f"Variable grating must be of type 'str'")
-        
-        if not isinstance(self.resolution, str):
-            raise TypeError(f"Variable resolution must be of type 'str'")
-        
-        if not isinstance(self.star_name, str):
-            raise TypeError(f"Variable star_name must be of type 'str'")
-        
+        # Iterate through each spectrum variable
+        for name in spec_arr:
+            value = getattr(self, name)
+
+            # Check if spectrum variables are strings
+            if not isinstance(value, str):
+                raise TypeError(f"Variable observation must be of type 'str'")       
+
+        # Check if min wavelength is an int/float
         if not isinstance(self.min_wavelength, (int, float)):
             print(self.min_wavelength, type(self.min_wavelength))
             raise TypeError(f"Variable min_wavelength must be of type 'int' or 'float'")
-        
+
+        # Check if max wavelength is an int/float
         if not isinstance(self.max_wavelength, (int, float)):
             print(self.max_wavelength, type(self.max_wavelength))
             raise TypeError(f"Variable min_wavelength must be of type 'int' or 'float'")
         
-        # Check values
+        # Check if spectrum variables are compatible
         if self.observation != 'SCI':
             raise ValueError(f"Observation {self.observation} is not compatible")
-        
+
         if self.telescope != 'HST':
             raise ValueError(f"Telescope {self.telescope} is not compatible")
 
@@ -166,15 +172,38 @@ class InputCheck(object):
             Returns:
                 None
         """
-        # Check types
-        if not isinstance(self.apply_smoothing, bool):
-            raise TypeError(f"Variable apply_smoothing must be of type 'bool'")
+        # Initialize values that are booleans
+        bool_arr = ['apply_smoothing', 'auto_select', 'fresh_start']
 
-        if not isinstance(self.auto_select, bool):
-            raise TypeError(f"Variable auto_select must be of type 'bool'")
-        
-        if not isinstance(self.fresh_start, bool):
-            raise TypeError(f"Variable fresh_start must be of type 'bool'")
+        # Iterate through all of the bools
+        for name in bool_arr: 
+            value = getattr(self, name)
+
+            # Check if booleans are booleans
+            if not isinstance(value, bool):
+                raise TypeError(f"Variable {name} must be of type 'bool'")
+
+    def check_numbers(self):
+        """
+            Checks that the line settings are positive numbers.
+            Raises:
+                TypeError: If a setting is not a number
+                ValueError: If a setting is not greater than 0
+            Returns:
+                None
+        """
+        # Intialize number variables
+        num_arr = ['low_res_width', 'high_res_width', 'group_tolerance', 'noise_threshold', 'upper_limit_factor']
+
+        # Iterate through each variable
+        for name in num_arr:
+            value = getattr(self, name)
+
+            # Check if numbers are ints/floats
+            if not isinstance(value, (int, float)):
+                raise TypeError(f"Variable low_res_width must be of type 'int' or 'float'")
+            elif self.low_res_width <= 0:
+                raise ValueError(f"Variable low_res_width must be greater than 0")
         
     def check_continuum(self):
         """
@@ -186,11 +215,11 @@ class InputCheck(object):
             Returns:
                 None
         """
-        # Check types
+        # Check if continuum fit type is a string
         if not isinstance(self.cont_fit, str):
             raise TypeError(f"Variable cont_fit must be of type 'str'")
         
-        # Check value
+        # Check if continuum fit type is Complete or Individual
         if self.cont_fit != 'Complete' and self.cont_fit != 'Individual':
             raise ValueError(f"Continuum fit {self.cont_fit} is not compatible")
 
@@ -203,11 +232,11 @@ class InputCheck(object):
             Returns:
                 None
         """
-        # Check type
+        # Check if integration type is a str
         if not isinstance(self.integration, str):
             raise TypeError(f"Variable integration must be of type 'str'")
         
-        # Check value
+        # Check if integration type is Model or Binned
         if self.integration != 'Model' and self.integration != 'Binned':
             raise ValueError(f"Integration method {self.integration} is not compatible")
 
@@ -220,10 +249,10 @@ class InputCheck(object):
             Returns:
                 None
         """
-        # Check type
+        # Check if line model is a str
         if not isinstance(self.line_fit_model, str):
             raise TypeError(f"Variable line_fit_model must be of type 'str'")
 
-        # Check value
+        # Check if line model is Voigt or Gaussian
         if self.line_fit_model != 'Voigt' and self.line_fit_model != 'Gaussian':
             raise ValueError(f"Model type {self.line_fit_model} is not compatible")

@@ -1,4 +1,4 @@
-from config import SPECTRUM_CONFIG, ANALYSIS_CONFIG
+from config import SPECTRUM_CONFIG, LINE_CONFIG, ANALYSIS_CONFIG
 
 import sys
 sys.path.insert(0, '../')
@@ -7,10 +7,10 @@ import spec2flux
 
 def main():
     # Check inputs
-    spec2flux.InputCheck(SPECTRUM_CONFIG, ANALYSIS_CONFIG)
+    spec2flux.InputCheck(SPECTRUM_CONFIG, LINE_CONFIG, ANALYSIS_CONFIG)
 
     # Load spectrum data and emission lines
-    spectrum = spec2flux.SpectrumData(SPECTRUM_CONFIG, ANALYSIS_CONFIG)
+    spectrum = spec2flux.SpectrumData(SPECTRUM_CONFIG, LINE_CONFIG, ANALYSIS_CONFIG)
     emission_lines = spec2flux.EmissionLines(spectrum)
 
     # Initialize plotter

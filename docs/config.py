@@ -10,7 +10,7 @@
         grating: Grating type
         resolution: High or low resolution ('high' or 'low')
         star_name: Name of target star
-        min/max_wavelength: Wavelength range to analyze
+        min/max_wavelength: Wavelength range to analyze (1160/1700 default)
 """
 SPECTRUM_CONFIG = {
     'spectrum_dir': 'hlsp_muscles_hst_stis_tau_ceti_e140m_v1_component-spec.fits',
@@ -27,10 +27,29 @@ SPECTRUM_CONFIG = {
 }
 
 """
+    Configuration settings for the emission lines
+
+        low_res_width: Width on each side of a line for low res data, in Angstroms (5 default)
+        high_res_width: Width on each side of a line for high res data, in Angstroms (0.5 default)
+        group_tolerance: Maximum distance between blended emission lines, in Angstroms (6 default)
+        noise_threshold: Number of errors a line's flux must be above the continuum to not be noise, 
+            auto_select only (5 default)
+        upper_limit_factor: Number of errors used for the upper limit of noise (3 default)
+"""
+LINE_CONFIG = {
+    'low_res_width': 5,
+    'high_res_width': 0.5,
+    'group_tolerance': 6,
+    'noise_threshold': 5,
+    'upper_limit_factor': 3,
+    'group_lines': False
+}
+
+"""
     Configuration settings for emission line fitting and analysis    
 
         apply_smoothing: Apply gaussian smoothing
-        line_fit_model: Fitting model ('Voigt' or 'Gaussian')
+        line_fit_model: Fitting model ('Voigt' or 'Gaussian') 
         cont_fit: Continuum fitting method ('Complete' or 'Individual')
         integration: Flux integration method ('Model' or 'Binned')
         auto_select: True to pick lines automatically, without the plots
